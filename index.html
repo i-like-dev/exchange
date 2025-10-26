@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Drive 下載連結轉換器</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            background: #ffffff;
+        }
+        
+        html {
+            height: 100%;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+            min-height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 3rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid #f1f5f9;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        
+        .title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .subtitle {
+            color: #64748b;
+            font-size: 1.1rem;
+            margin-bottom: 0;
+        }
+        
+        .form-group {
+            margin-bottom: 2rem;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+        
+        .input-container {
+            position: relative;
+        }
+        
+        input[type="url"] {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #ffffff;
+        }
+        
+        input[type="url"]:focus {
+            outline: none;
+            border-color: #3b82f6;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .convert-btn {
+            width: 100%;
+            background: #1f2937;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 2rem;
+        }
+        
+        .convert-btn:hover {
+            background: #374151;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(31, 41, 55, 0.2);
+        }
+        
+        .convert-btn:active {
+            transform: translateY(0);
+        }
+        
+        .result-section {
+            display: none;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .result-section.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result-title {
+            color: #1f2937;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .result-link {
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 1rem;
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: #374151;
+            margin-bottom: 1rem;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .copy-btn, .download-btn {
+            background: #1f2937;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .copy-btn:hover, .download-btn:hover {
+            background: #374151;
+            transform: translateY(-1px);
+        }
+        
+        .error-section {
+            display: none;
+            background: #fef2f2;
+            border: 2px solid #fca5a5;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            color: #991b1b;
+        }
+        
+        .error-section.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        
+        .instructions {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .instructions h3 {
+            color: #1f2937;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .instructions ol {
+            color: #374151;
+            line-height: 1.6;
+            padding-left: 1.5rem;
+        }
+        
+        .instructions li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #1f2937;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .toast.show {
+            transform: translateX(0);
+        }
+        
+
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .card {
+                padding: 2rem;
+            }
+            
+            .title {
+                font-size: 2rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h1 class="title">
+                    📁 Google Drive 下載連結轉換器
+                </h1>
+                <p class="subtitle">自動識別並互換Google Drive分享連結與下載連結</p>
+            </div>
+            
+            <form id="converterForm">
+                <div class="form-group">
+                    <label for="driveUrl">Google Drive 連結</label>
+                    <div class="input-container">
+                        <input 
+                            type="url" 
+                            id="driveUrl" 
+                            name="driveUrl"
+                            placeholder="貼上 Google Drive 分享連結或下載連結..."
+                            required
+                        >
+                    </div>
+                </div>
+                
+
+                
+                <button type="submit" class="convert-btn">
+                    🔄 開始轉換
+                </button>
+            </form>
+            
+            <div id="resultSection" class="result-section">
+                <div class="result-title">
+                    ✅ 轉換成功！
+                </div>
+                <div id="resultLink" class="result-link"></div>
+                <div class="action-buttons">
+                    <button id="copyBtn" class="copy-btn">📋 複製連結</button>
+                    <button id="downloadBtn" class="download-btn">⬇️ 直接下載</button>
+                </div>
+            </div>
+            
+            <div id="errorSection" class="error-section">
+                <strong>❌ 轉換失敗</strong>
+                <p id="errorMessage"></p>
+            </div>
+            
+            <div class="instructions">
+                <h3>📖 使用說明</h3>
+                <ol>
+                    <li>在Google Drive中右鍵點擊檔案，選擇「取得連結」，確保權限設定為「知道連結的使用者」</li>
+                    <li>將任何Google Drive連結（分享連結或下載連結）貼到輸入框</li>
+                    <li>系統會自動識別連結類型並轉換：
+                        <ul style="margin-top: 0.5rem; padding-left: 1rem;">
+                            <li>分享連結 → 自動轉換為下載連結</li>
+                            <li>下載連結 → 自動轉換為分享連結</li>
+                        </ul>
+                    </li>
+                    <li>點擊「開始轉換」，轉換完成後可以複製連結或直接使用</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+    
+    <div id="toast" class="toast"></div>
+    
+    <script>
+        const form = document.getElementById('converterForm');
+        const urlInput = document.getElementById('driveUrl');
+        const resultSection = document.getElementById('resultSection');
+        const errorSection = document.getElementById('errorSection');
+        const resultLink = document.getElementById('resultLink');
+        const errorMessage = document.getElementById('errorMessage');
+        const copyBtn = document.getElementById('copyBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const toast = document.getElementById('toast');
+        
+        let convertedUrl = '';
+        
+        function showToast(message, type = 'success') {
+            toast.textContent = message;
+            toast.style.background = type === 'success' ? '#1f2937' : '#dc2626';
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        function hideResults() {
+            resultSection.classList.remove('show');
+            errorSection.classList.remove('show');
+        }
+        
+        function showError(message) {
+            hideResults();
+            errorMessage.textContent = message;
+            errorSection.classList.add('show');
+        }
+        
+        function showResult(url) {
+            hideResults();
+            convertedUrl = url;
+            resultLink.textContent = url;
+            resultSection.classList.add('show');
+        }
+        
+        function extractFileId(url) {
+            // 支援多種Google Drive URL格式
+            const patterns = [
+                /\/file\/d\/([a-zA-Z0-9-_]+)/,
+                /[?&]id=([a-zA-Z0-9-_]+)/,
+                /\/d\/([a-zA-Z0-9-_]+)/,
+                /uc\?export=download&id=([a-zA-Z0-9-_]+)/,
+                /uc\?id=([a-zA-Z0-9-_]+)/
+            ];
+            
+            for (const pattern of patterns) {
+                const match = url.match(pattern);
+                if (match) {
+                    return match[1];
+                }
+            }
+            
+            return null;
+        }
+        
+        function convertToDriveDownloadUrl(shareUrl) {
+            const fileId = extractFileId(shareUrl);
+            
+            if (!fileId) {
+                throw new Error('無法從連結中提取檔案ID，請確認這是有效的Google Drive連結');
+            }
+            
+            return `https://drive.google.com/uc?export=download&id=${fileId}`;
+        }
+        
+        function convertToShareUrl(downloadUrl) {
+            const fileId = extractFileId(downloadUrl);
+            
+            if (!fileId) {
+                throw new Error('無法從連結中提取檔案ID，請確認這是有效的Google Drive連結');
+            }
+            
+            return `https://drive.google.com/file/d/${fileId}/view?usp=sharing`;
+        }
+        
+        function detectUrlType(url) {
+            if (url.includes('uc?export=download') || url.includes('uc?id=')) {
+                return 'download';
+            } else if (url.includes('/file/d/') || url.includes('/d/')) {
+                return 'share';
+            }
+            return 'unknown';
+        }
+        
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const url = urlInput.value.trim();
+            
+            if (!url) {
+                showError('請輸入Google Drive連結');
+                return;
+            }
+            
+            if (!url.includes('drive.google.com')) {
+                showError('請輸入有效的Google Drive連結');
+                return;
+            }
+            
+            try {
+                let convertedUrl;
+                const urlType = detectUrlType(url);
+                
+                if (urlType === 'download') {
+                    // 下載連結轉換為分享連結
+                    convertedUrl = convertToShareUrl(url);
+                    showToast('已轉換為分享連結！');
+                } else if (urlType === 'share') {
+                    // 分享連結轉換為下載連結
+                    convertedUrl = convertToDriveDownloadUrl(url);
+                    showToast('已轉換為下載連結！');
+                } else {
+                    showError('無法識別連結類型，請確認這是有效的Google Drive連結');
+                    return;
+                }
+                
+                showResult(convertedUrl);
+            } catch (error) {
+                showError(error.message);
+            }
+        });
+        
+        copyBtn.addEventListener('click', async function() {
+            try {
+                await navigator.clipboard.writeText(convertedUrl);
+                showToast('連結已複製到剪貼簿！');
+            } catch (error) {
+                // 備用方案
+                const textArea = document.createElement('textarea');
+                textArea.value = convertedUrl;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showToast('連結已複製到剪貼簿！');
+            }
+        });
+        
+        downloadBtn.addEventListener('click', function() {
+            window.open(convertedUrl, '_blank', 'noopener,noreferrer');
+            showToast('正在開啟下載連結...');
+        });
+        
+        // 自動清除錯誤訊息
+        urlInput.addEventListener('input', function() {
+            if (errorSection.classList.contains('show')) {
+                hideResults();
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'994a112476e54a3c',t:'MTc2MTQ4Mjg5Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
